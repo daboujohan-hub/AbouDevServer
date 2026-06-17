@@ -712,8 +712,8 @@ html, body {
       " onclick="showConvert()">
         <div style="font-size:1.5rem;">⚡</div>
         <div style="flex:1;">
-          <div style="font-size:.72rem; font-weight:800; color:#3498db;">Test VITE API — 2 000 pts offerts</div>
-          <div style="font-size:.58rem; color:var(--sub); margin-top:2px;">Clique pour convertir → 1 000 F CFA Wave</div>
+          <div style="font-size:.72rem; font-weight:800; color:#3498db;">Convertir tes points en argent</div>
+          <div style="font-size:.58rem; color:var(--sub); margin-top:2px;">Clique pour convertir → F CFA Wave / Orange Money</div>
         </div>
         <div style="font-size:1rem; color:var(--gold);">›</div>
       </div>
@@ -1099,7 +1099,7 @@ html, body {
 <!--  OVERLAYS / MODALES                   -->
 <!-- ══════════════════════════════════════ -->
 
-<!-- Conversion Points → VITE API -->
+<!-- Conversion Points → Retrait Manuel -->
 <div class="overlay" id="ov-conv">
   <div class="modal">
     <div class="modal-handle"></div>
@@ -1109,12 +1109,12 @@ html, body {
       <div style="text-align:center;">
         <div style="font-size:2rem;">⭐💰</div>
         <h3>Convertir mes points</h3>
-        <p class="modal-sub">Paiement instantané via VITE API</p>
+        <p class="modal-sub">Paiement manuel sous 24h par l'admin</p>
       </div>
 
       <div class="conv-rate">
         <div class="cr">1 000 pts = 500 F CFA</div>
-        <div class="cs">Powered by VITE API — Aboudev Labs 🇨🇮</div>
+        <div class="cs">MathWin CI — Aboudev Labs 🇨🇮</div>
       </div>
 
       <div class="card2" style="display:flex; flex-direction:column; gap:7px;">
@@ -1147,7 +1147,7 @@ html, body {
       <button class="btn btn-ghost" onclick="closeOverlay('ov-conv')">Annuler</button>
 
       <p style="font-size:.57rem; color:var(--sub); text-align:center; line-height:1.5;">
-        Minimum 1 000 pts · Paiement instantané · Powered by VITE API
+        Minimum 1 000 pts · Paiement sous 24h · MathWin CI
       </p>
     </div>
 
@@ -1155,7 +1155,7 @@ html, body {
     <div id="conv-loading" style="display:none; text-align:center; padding:20px 0;">
       <div style="font-size:2.5rem; margin-bottom:12px;">⏳</div>
       <div style="font-weight:800; margin-bottom:6px;">Traitement en cours...</div>
-      <div style="font-size:.75rem; color:var(--sub);">VITE API contacte l'opérateur</div>
+      <div style="font-size:.75rem; color:var(--sub);">Envoi de ta demande au serveur...</div>
     </div>
 
     <!-- État succès -->
@@ -1414,7 +1414,7 @@ function register() {
   S.name  = name;
   S.phone = phone;
   S.code  = 'MW' + phone.slice(-4) + Math.random().toString(36).slice(2, 5).toUpperCase();
-  S.pts   = promo ? 2050 : 2000; // 🎁 2000 pts offerts à la connexion pour tester l'API VITE
+  S.pts   = promo ? 2050 : 2000; // 🎁 2000 pts offerts à la connexion
 
   stateSave();
 
@@ -1424,8 +1424,8 @@ function register() {
   $e('onboard').style.display = 'none';
   updateUI();
   initBonus();
-  addNotif('🎉', 'Bienvenue ' + name + ' !', '🎁 2 000 pts de bienvenue ! Teste le retrait via VITE API →  Profil > Convertir');
-  addNotif('⚡', 'Bonus API Test', '2 000 pts = 1 000 F CFA disponibles. Clique sur 💰 Convertir pour tester !');
+  addNotif('🎉', 'Bienvenue ' + name + ' !', '🎁 2 000 pts de bienvenue ! Va dans Profil > Convertir pour demander un retrait.');
+  addNotif('⚡', 'Bonus bienvenue', '2 000 pts = 1 000 F CFA disponibles. Joue pour gagner plus !');
   toast(promo ? '🤝 Code accepté ! +2 050 pts bonus !' : '🎉 Bienvenue ' + name + ' ! 🎁 2 000 pts offerts !', 4000);
 }
 
@@ -1554,10 +1554,9 @@ async function buildLeaderboard() {
 }
 
 // ══════════════════════════════════════
-// 13. CONVERSION POINTS → VITE API
+// 13. CONVERSION POINTS → RETRAIT MANUEL
 // ══════════════════════════════════════
-const VITE_API_KEY = 'vite_sk_c3266d3d3c1b8e5d34b4b264';
-const VITE_API_URL = 'https://viteapi.onrender.com/api/v1';
+// Pas d'API externe — les retraits sont gérés manuellement
 
 function showConvert() {
   $s('convPts', S.pts.toLocaleString() + ' pts');
@@ -1580,65 +1579,46 @@ async function sendConvert() {
   if (S.pts < 1000) { toast('❌ Minimum 1 000 pts. Tu en as ' + S.pts + '.'); return; }
   if (phone.length < 8) { toast('📱 Saisis ton numéro.'); return; }
 
-  const amount = Math.floor(S.pts / 1000) * 500;
+  const amount    = Math.floor(S.pts / 1000) * 500;
+  const ptsDeduits = Math.floor(S.pts / 1000) * 1000;
 
-  // Afficher chargement
   $e('conv-normal').style.display  = 'none';
   $e('conv-loading').style.display = 'block';
 
   try {
-    const res = await fetch(VITE_API_URL + '/payer', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-vite-key': VITE_API_KEY
-      },
-      body: JSON.stringify({
-        numero:      phone,
-        montant:     amount,
-        operateur:   op,
-        description: 'Retrait MathWin CI — ' + S.name,
-        reference:   'MWC-' + Date.now()
-      })
+    // Envoyer la demande au serveur MathWin
+    const res = await mwPost('/api/retrait', {
+      telephone:       S.phone,
+      nom:             S.name,
+      numero_paiement: phone,
+      montant:         amount,
+      operateur:       op,
+      pts_deduits:     ptsDeduits
     });
 
-    const data = await res.json();
+    // Déduire les points localement
+    S.pts -= ptsDeduits;
+    stateSave();
+    updateUI();
 
-    if (data.statut === 'succes') {
-      // Déduire les points
-      S.pts -= Math.floor(S.pts / 1000) * 1000;
-      stateSave();
-      updateUI();
+    // Afficher succès
+    $e('conv-loading').style.display = 'none';
+    $e('conv-success').style.display = 'block';
+    const msgEl = $e('conv-success-msg');
+    if (msgEl) msgEl.innerHTML =
+      '✅ Demande de ' + amount.toLocaleString() + ' F CFA enregistrée !<br>' +
+      op.toUpperCase() + ' → ' + phone + '<br>' +
+      '<small style="color:#aaa">Tu recevras ton argent sous 24h 🕐</small>';
+    $s('conv-tx-id', '🔖 Ref: MWC-' + Date.now());
 
-      // ── Enregistrer la conversion sur le serveur Render ──
-      mwPost('/api/convert', {
-        telephone: S.phone,
-        nom:       S.name,
-        montant:   amount,
-        operateur: op,
-        statut:    'succes'
-      });
-
-      // Afficher succès
-      $e('conv-loading').style.display = 'none';
-      $e('conv-success').style.display = 'block';
-      const msgEl = $e('conv-success-msg');
-      if (msgEl) msgEl.innerHTML = amount.toLocaleString() + ' F CFA envoyés sur ' + op.toUpperCase() + '<br>Numéro : ' + phone;
-      $s('conv-tx-id', '🔖 TX: ' + data.transaction_id);
-
-      addNotif('💰', 'Paiement reçu !', amount.toLocaleString() + ' F CFA → ' + op + ' ' + phone);
-      toast('✅ ' + amount.toLocaleString() + ' F CFA envoyés !');
-
-    } else {
-      $e('conv-loading').style.display = 'none';
-      $e('conv-error').style.display   = 'block';
-      $s('conv-error-msg', data.message || 'Une erreur est survenue.');
-    }
+    addNotif('💰', 'Demande envoyée !', amount.toLocaleString() + ' F CFA → ' + op + ' ' + phone + ' (sous 24h)');
+    toast('✅ Demande enregistrée ! Paiement sous 24h.');
 
   } catch(e) {
     $e('conv-loading').style.display = 'none';
     $e('conv-error').style.display   = 'block';
     $s('conv-error-msg', 'Connexion impossible. Vérifie ta connexion internet.');
+
   }
 }
 
