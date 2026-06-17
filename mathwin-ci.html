@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#080c1a">
+  <meta name="description" content="MathWin CI — Jeux gratuits, gagne des points, convertis en argent Wave !">
+  <title>MathWin CI – Joue & Gagne</title>
+
+  <!-- Polices -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+/* ═══════════════════════════════
+   MATHWIN CI — style.css
+   ═══════════════════════════════ */
+
+/* VARIABLES */
+:root {
+  --bg:      #080c1a;
+  --surface: #0f1526;
+  --card:    #161e30;
+  --card2:   #1c2640;
+  --gold:    #f7c948;
+  --green:   #2ecc71;
+  --red:     #e74c3c;
+  --blue:    #3498db;
+  --purple:  #9b59b6;
+  --cyan:    #1abc9c;
+  --orange:  #e67e22;
+  --text:    #eef2ff;
+  --sub:     #8896b3;
+  --bdr:     rgba(255,255,255,.07);
+  --r:  14px;
+  --r2: 10px;
+}
+
+/* RESET */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+/* ── APP SHELL ── */
+#app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── HEADER ── */
+.hdr {
+  background: linear-gradient(135deg, #0d1528, #141e35);
+  border-bottom: 1px solid rgba(247,201,72,.15);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 100;
+}
+.logo { font-size: 1.1rem; font-weight: 900; letter-spacing: -1px; }
+.logo b { color: var(--gold); }
+.hdr-r { display: flex; align-items: center; gap: 6px; }
+
+/* ── CHIPS ── */
+.chip {
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: .68rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.chip-pts {
+  background: rgba(247,201,72,.1);
+  border: 1px solid rgba(247,201,72,.25);
+  color: var(--gold);
+  font-family: 'JetBrains Mono', monospace;
+}
+.chip-lv {
+  background: rgba(46,204,113,.08);
+  border: 1px solid rgba(46,204,113,.2);
+  color: var(--green);
+}
+
+/* ── BELL ── */
+.bell { position: relative; cursor: pointer; font-size: 1.05rem; padding: 3px; }
+.bell-dot {
+  position: absolute; top: -1px; right: -1px;
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  display: none;
+}
+
+/* ── SCREENS ── */
+.screens { flex: 1; overflow: hidden; position: relative; }
+.sc {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px 82px;
+}
+.sc.on { display: flex; }
+
+/* ── BOTTOM NAV ── */
+.bnav {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(8,12,26,.97);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--bdr);
+  display: flex;
+  z-index: 100;
+}
+.bni {
+  flex: 1;
+  padding: 9px 0 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  font-size: .51rem;
+  font-weight: 700;
+  color: var(--sub);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  transition: color .15s;
+}
+.bni .ico { font-size: 1.1rem; }
+.bni.on { color: var(--gold); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border-radius: var(--r);
+  border: 1px solid var(--bdr);
+  padding: 14px;
+  width: 100%;
+}
+.card2 {
+  background: var(--card2);
+  border-radius: var(--r2);
+  border: 1px solid var(--bdr);
+  padding: 10px;
+  width: 100%;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: var(--r2);
+  border: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: .82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .12s, opacity .12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .5; pointer-events: none; }
+.btn-gold   { background: linear-gradient(135deg, #f7c948, #e5a800); color: #1a0f00; }
+.btn-green  { background: linear-gradient(135deg, #2ecc71, #27ae60); color: #fff; }
+.btn-blue   { background: linear-gradient(135deg, #3498db, #2980b9); color: #fff; }
+.btn-purple { background: linear-gradient(135deg, #9b59b6, #8e44ad); color: #fff; }
+.btn-cyan   { background: linear-gradient(135deg, #1abc9c, #16a085); color: #fff; }
+.btn-orange { background: linear-gradient(135deg, #e67e22, #d35400); color: #fff; }
+.btn-ghost  { background: var(--card2); border: 1px solid var(--bdr); color: var(--sub); font-size: .76rem; }
+.btn-sm     { width: auto; padding: 7px 13px; font-size: .74rem; }
+.btn-danger { background: rgba(231,76,60,.1); border: 1px solid rgba(231,76,60,.2); color: var(--red); }
+
+/* ── GAME CARDS GRID ── */
+.gcards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.gcard {
+  background: var(--card);
+  border-radius: var(--r);
+  border: 1px solid var(--bdr);
+  padding: 14px 10px;
+  cursor: pointer;
+  transition: transform .15s;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.gcard:active { transform: scale(.96); }
+.gcard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--gc, var(--gold));
+}
+.gcard .gi { font-size: 1.8rem; }
+.gcard .gn { font-size: .76rem; font-weight: 800; }
+.gcard .gd { font-size: .6rem; color: var(--sub); line-height: 1.4; }
+.gcard .gb {
+  background: rgba(255,255,255,.06);
+  border-radius: 99px;
+  padding: 3px 8px;
+  font-size: .57rem;
+  font-weight: 700;
+  color: var(--gc, var(--gold));
+  width: fit-content;
+}
+.free-tag {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: rgba(46,204,113,.15);
+  border: 1px solid rgba(46,204,113,.3);
+  border-radius: 99px;
+  padding: 2px 6px;
+  font-size: .52rem;
+  font-weight: 800;
+  color: var(--green);
+}
+
+/* ── STAT ROW ── */
+.sr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bdr);
+}
+.sr:last-child { border: none; padding-bottom: 0; }
+.sl { font-size: .67rem; color: var(--sub); }
+.sv { font-size: .7rem; font-weight: 700; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, #0f1e3d, #1a2a50);
+  border: 1px solid rgba(247,201,72,.18);
+  border-radius: var(--r);
+  padding: 16px;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '⭐';
+  position: absolute;
+  font-size: 7rem;
+  opacity: .04;
+  top: -15px; right: -15px;
+}
+.h-pts {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+}
+.h-sub { font-size: .63rem; color: var(--sub); margin-top: 4px; }
+.h-val { font-size: .75rem; color: var(--green); font-weight: 700; margin-top: 7px; }
+
+/* ── BONUS BANNER ── */
+.bonus-wrap {
+  background: linear-gradient(135deg, rgba(247,201,72,.07), rgba(247,201,72,.02));
+  border: 1px solid rgba(247,201,72,.18);
+  border-radius: var(--r);
+  padding: 12px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.bonus-ico { font-size: 1.9rem; }
+.bonus-title { font-size: .76rem; font-weight: 800; color: var(--gold); }
+.bonus-sub { font-size: .61rem; color: var(--sub); }
+
+/* ── QUIZ ── */
+.qwrap { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.qtop { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.qtimer { width: 54px; height: 54px; position: relative; }
+.qtimer svg { transform: rotate(-90deg); }
+.qtimer-n {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .95rem; font-weight: 700;
+}
+.qprog { width: 100%; height: 3px; background: var(--card2); border-radius: 99px; }
+.qprog-fill { height: 100%; background: var(--blue); border-radius: 99px; transition: width .1s; }
+.qcard {
+  background: var(--card);
+  border-radius: var(--r);
+  border: 1px solid var(--bdr);
+  padding: 16px;
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.qcat { font-size: .57rem; font-weight: 800; letter-spacing: 1px; color: var(--blue); text-transform: uppercase; margin-bottom: 7px; }
+.qtext { font-size: .9rem; font-weight: 700; line-height: 1.45; text-align: center; }
+.qgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.qbtn {
+  background: var(--card);
+  border: 1.5px solid var(--bdr);
+  border-radius: 10px;
+  padding: 12px 8px;
+  font-family: 'Outfit', sans-serif;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  text-align: center;
+  transition: all .12s;
+  line-height: 1.3;
+}
+.qbtn:active { transform: scale(.96); }
+.qbtn:disabled { cursor: not-allowed; }
+.qbtn.ok { background: rgba(46,204,113,.15); border-color: var(--green); color: var(--green); }
+.qbtn.ko { background: rgba(231,76,60,.12); border-color: var(--red); color: var(--red); }
+.qfb { min-height: 22px; text-align: center; font-size: .72rem; font-weight: 700; }
+
+/* ── RESULT ── */
+.result-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.result-emoji { font-size: 3.5rem; animation: pop .4s cubic-bezier(.17,.67,.56,1.37); }
+@keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+.result-title { font-size: 1.1rem; font-weight: 900; }
+.result-pts { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 700; color: var(--gold); }
+
+/* ── SCRATCH ── */
+.sgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+.scell {
+  aspect-ratio: 1;
+  background: var(--card2);
+  border-radius: var(--r2);
+  border: 2px solid var(--bdr);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.scell.cover::after {
+  content: '?';
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #1c2640, #253050);
+  font-size: 1.5rem; font-weight: 900;
+  color: var(--sub);
+}
+.scell.win { border-color: var(--gold); background: rgba(247,201,72,.08); }
+
+/* ── LEADERBOARD ── */
+.lb-item {
+  width: 100%;
+  background: var(--card);
+  border-radius: var(--r2);
+  border: 1px solid var(--bdr);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lb-rank { font-family: 'JetBrains Mono', monospace; font-size: .78rem; font-weight: 700; width: 26px; text-align: center; color: var(--sub); }
+.lb-rank.gold { color: #f7c948; }
+.lb-rank.silver { color: #aaa; }
+.lb-rank.bronze { color: #cd7f32; }
+.lb-av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--blue)); display: flex; align-items: center; justify-content: center; font-size: .85rem; font-weight: 800; flex-shrink: 0; }
+.lb-name { font-size: .73rem; font-weight: 700; flex: 1; }
+.lb-pts { font-family: 'JetBrains Mono', monospace; font-size: .7rem; font-weight: 700; color: var(--gold); }
+.lb-me { border-color: var(--gold); }
+
+/* ── NOTIFICATIONS ── */
+.notif-item {
+  width: 100%;
+  background: var(--card);
+  border-radius: var(--r2);
+  border: 1px solid var(--bdr);
+  padding: 10px 12px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.notif-item.unread { border-left: 3px solid var(--gold); }
+.notif-ico { font-size: 1.2rem; flex-shrink: 0; }
+.notif-title { font-size: .7rem; font-weight: 700; }
+.notif-msg { font-size: .62rem; color: var(--sub); margin-top: 2px; }
+.notif-date { font-size: .55rem; color: var(--sub); margin-top: 3px; }
+
+/* ── PROFILE AVATAR ── */
+.prof-av {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 900;
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+.prof-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.prof-cam {
+  position: absolute; bottom: 0; right: 0;
+  background: var(--gold); border-radius: 50%;
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .6rem; z-index: 1;
+}
+
+/* ── OVERLAYS ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(4px);
+  z-index: 500;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.overlay.on { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid var(--bdr);
+  padding: 20px 16px 28px;
+  width: 100%; max-width: 480px;
+  max-height: 88vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.modal-handle { width: 36px; height: 4px; background: var(--bdr); border-radius: 99px; margin: 0 auto 4px; }
+.modal h3 { font-size: 1rem; font-weight: 800; text-align: center; }
+.modal-sub { font-size: .65rem; color: var(--sub); text-align: center; }
+
+/* ── FORMS ── */
+.fg { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.fg label { font-size: .61rem; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: .5px; }
+.fg input, .fg select {
+  background: var(--card);
+  border: 1.5px solid var(--bdr);
+  border-radius: var(--r2);
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: .8rem;
+  outline: none;
+  width: 100%;
+  transition: border-color .15s;
+}
+.fg input:focus, .fg select:focus { border-color: var(--gold); }
+
+/* ── SETTINGS TOGGLE ── */
+.srow { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--bdr); }
+.srow:last-child { border: none; }
+.srow-label { font-size: .75rem; font-weight: 700; }
+.srow-sub { font-size: .59rem; color: var(--sub); margin-top: 2px; }
+.tog {
+  width: 42px; height: 24px;
+  border-radius: 99px; border: none;
+  cursor: pointer; position: relative;
+  transition: background .2s;
+  flex-shrink: 0;
+}
+.tog.on { background: var(--green); }
+.tog.off { background: var(--card2); border: 1.5px solid var(--bdr); }
+.tog::after {
+  content: '';
+  position: absolute; top: 2px;
+  width: 18px; height: 18px;
+  border-radius: 50%; background: #fff;
+  transition: left .2s;
+}
+.tog.on::after { left: 20px; }
+.tog.off::after { left: 2px; }
+
+/* ── CONVERT RATE ── */
+.conv-rate {
+  background: linear-gradient(135deg, rgba(247,201,72,.07), rgba(247,201,72,.01));
+  border: 1px solid rgba(247,201,72,.2);
+  border-radius: var(--r);
+  padding: 13px; width: 100%; text-align: center;
+}
+.conv-rate .cr { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 700; color: var(--gold); }
+.conv-rate .cs { font-size: .62rem; color: var(--sub); margin-top: 3px; }
+
+/* ── DIFF LEVELS ── */
+.diff-card {
+  cursor: pointer;
+  transition: transform .12s;
+}
+.diff-card:active { transform: scale(.98); }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 92px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #1c2640;
+  border: 1px solid rgba(247,201,72,.3);
+  border-radius: 99px;
+  padding: 9px 18px;
+  font-size: .72rem; font-weight: 700;
+  color: var(--text);
+  z-index: 999;
+  opacity: 0;
+  transition: all .3s;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 92%;
+  text-align: center;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── CONFETTI ── */
+.confetti-piece {
+  position: fixed;
+  pointer-events: none;
+  z-index: 998;
+  font-size: 1.1rem;
+  animation: fall 2.2s ease-in forwards;
+}
+@keyframes fall {
+  0%   { transform: translateY(-30px) rotate(0); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
+}
+
+/* ── ONBOARD ── */
+#onboard {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 800;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px 40px;
+  gap: 16px;
+}
+.ob-logo { font-size: 2.2rem; font-weight: 900; letter-spacing: -2px; margin-top: 16px; }
+.ob-logo b { color: var(--gold); }
+.ob-title { font-size: 1.1rem; font-weight: 800; text-align: center; }
+.ob-sub { font-size: .7rem; color: var(--sub); text-align: center; line-height: 1.6; max-width: 300px; }
+.perks {
+  background: rgba(46,204,113,.05);
+  border: 1px solid rgba(46,204,113,.13);
+  border-radius: var(--r);
+  padding: 13px; width: 100%;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.perk { display: flex; align-items: center; gap: 9px; font-size: .68rem; color: var(--sub); }
+.perk .pico { font-size: 1rem; }
+
+/* ── PRIVACY ── */
+.priv-block { display: flex; flex-direction: column; gap: 5px; }
+.priv-block h4 { font-size: .73rem; font-weight: 800; color: var(--gold); }
+.priv-block p { font-size: .65rem; color: var(--sub); line-height: 1.65; }
+
+/* ── SECTION TITLE ── */
+.sec-title { font-size: .63rem; font-weight: 800; color: var(--sub); letter-spacing: .5px; text-transform: uppercase; width: 100%; }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 30px; color: var(--sub); font-size: .75rem; }
+
+/* ── CONVERT CTA ── */
+.conv-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.conv-cta .arrow { font-size: 1.3rem; color: var(--gold); }
+
+  </style>
+
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1203388121005262" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ -->
+<!--  TOAST                                -->
+<!-- ══════════════════════════════════════ -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  INSCRIPTION                          -->
+<!-- ══════════════════════════════════════ -->
+<div id="onboard">
+  <div class="ob-logo">Math<b>Win</b> CI</div>
+  <div class="ob-title">Joue &amp; Gagne des Points ! 🏆</div>
+  <div class="ob-sub">Quiz, Grattage, Géographie, Tournoi 1v1…<br>Accumule des points et convertis-les en argent réel via Wave !</div>
+
+  <div class="perks">
+    <div class="perk"><span class="pico">🎮</span><span>4 jeux 100% gratuits</span></div>
+    <div class="perk"><span class="pico">⭐</span><span><b style="color:var(--gold)">1 000 points = 500 F CFA</b> sur Wave</span></div>
+    <div class="perk"><span class="pico">🎁</span><span>Bonus quotidien offert chaque jour</span></div>
+    <div class="perk"><span class="pico">🏆</span><span>Classement national CI</span></div>
+    <div class="perk"><span class="pico">📢</span><span>Financé par la publicité Google</span></div>
+  </div>
+
+  <div style="width:100%; display:flex; flex-direction:column; gap:10px;">
+    <div class="fg">
+      <label for="obName">Nom complet</label>
+      <input type="text" id="obName" placeholder="Ex : Koné Moussa" maxlength="30" autocomplete="name">
+    </div>
+    <div class="fg">
+      <label for="obPhone">Numéro de téléphone</label>
+      <input type="tel" id="obPhone" placeholder="+225 07 XX XX XX XX" maxlength="15">
+    </div>
+    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:.68rem; color:var(--sub);">
+      <input type="checkbox" id="obPromoChk" style="accent-color:var(--gold)" onchange="togglePromoField()">
+      J'ai un code de parrainage
+    </label>
+    <div id="obPromoWrap" style="display:none;">
+      <div class="fg">
+        <label for="obPromo">Code parrainage</label>
+        <input type="text" id="obPromo" placeholder="Ex : MW-AB12" maxlength="10" style="text-transform:uppercase;">
+      </div>
+    </div>
+    <button class="btn btn-gold" onclick="register()">🚀 Jouer gratuitement</button>
+  </div>
+
+  <p style="font-size:.57rem; color:var(--sub); text-align:center; max-width:280px; line-height:1.6;">
+    En jouant tu acceptes nos conditions. Réservé aux +18 ans.<br>Revenus publicitaires Google AdSense.
+  </p>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  APPLICATION                          -->
+<!-- ══════════════════════════════════════ -->
+<div id="app">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="logo">Math<b>Win</b> CI</div>
+    <div class="hdr-r">
+      <div class="bell" onclick="nav('notifs')" title="Notifications">
+        🔔
+        <div class="bell-dot" id="bellDot"></div>
+      </div>
+      <div class="chip chip-lv" id="lvChip">Niv.1</div>
+      <div class="chip chip-pts">⭐ <span id="ptsChip">0</span></div>
+    </div>
+  </header>
+
+  <!-- ÉCRANS -->
+  <div class="screens">
+
+    <!-- ── ACCUEIL ── -->
+    <div class="sc on" id="s-home">
+
+      <!-- Bonus quotidien -->
+      <div class="bonus-wrap" id="bonusWrap" onclick="claimBonus()">
+        <div class="bonus-ico">🎁</div>
+        <div>
+          <div class="bonus-title">Bonus quotidien</div>
+          <div class="bonus-sub" id="bonusSub">Clique pour récupérer !</div>
+        </div>
+      </div>
+
+      <!-- Points hero -->
+      <div class="hero">
+        <div class="h-pts" id="heroPts">0</div>
+        <div class="h-sub">points accumulés</div>
+        <div class="h-val" id="heroVal">= 0 F CFA</div>
+      </div>
+
+      <!-- Bannière test API -->
+      <div id="apiTestBanner" style="
+        background: linear-gradient(135deg, rgba(52,152,219,.12), rgba(52,152,219,.04));
+        border: 1px solid rgba(52,152,219,.35);
+        border-radius: var(--r);
+        padding: 11px 13px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+      " onclick="showConvert()">
+        <div style="font-size:1.5rem;">⚡</div>
+        <div style="flex:1;">
+          <div style="font-size:.72rem; font-weight:800; color:#3498db;">Test VITE API — 2 000 pts offerts</div>
+          <div style="font-size:.58rem; color:var(--sub); margin-top:2px;">Clique pour convertir → 1 000 F CFA Wave</div>
+        </div>
+        <div style="font-size:1rem; color:var(--gold);">›</div>
+      </div>
+
+      <!-- Titre section jeux -->
+      <div class="sec-title">🎮 Jeux gratuits</div>
+
+      <!-- Grille de jeux -->
+      <div class="gcards">
+        <div class="gcard" style="--gc:var(--blue)" onclick="nav('diff')">
+          <div class="free-tag">GRATUIT</div>
+          <div class="gi">🧮</div>
+          <div class="gn">Quiz Maths</div>
+          <div class="gd">Calcul rapide · 4 niveaux</div>
+          <div class="gb">Jusqu'à 500 pts</div>
+        </div>
+        <div class="gcard" style="--gc:var(--green)" onclick="goScratch()">
+          <div class="free-tag">GRATUIT</div>
+          <div class="gi">🎰</div>
+          <div class="gn">Grattage</div>
+          <div class="gd">Gratte · 2 identiques = gagné</div>
+          <div class="gb">Jusqu'à 300 pts</div>
+        </div>
+        <div class="gcard" style="--gc:var(--cyan)" onclick="startGeo()">
+          <div class="free-tag">GRATUIT</div>
+          <div class="gi">🌍</div>
+          <div class="gn">Géographie</div>
+          <div class="gd">Capitales &amp; Pays Afrique</div>
+          <div class="gb">Jusqu'à 200 pts</div>
+        </div>
+        <div class="gcard" style="--gc:var(--orange)" onclick="nav('tournoi')">
+          <div class="gi">⚔️</div>
+          <div class="gn">Tournoi 1v1</div>
+          <div class="gd">Défie un joueur CI</div>
+          <div class="gb">Bonus 300 pts</div>
+        </div>
+      </div>
+
+      <!-- Bouton conversion -->
+      <div class="card2 conv-cta" onclick="showConvert()">
+        <div>
+          <div style="font-size:.73rem; font-weight:800;">💰 Convertir mes points</div>
+          <div style="font-size:.61rem; color:var(--sub); margin-top:2px;">1 000 pts → 500 F CFA Wave</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
+    </div>
+    <!-- fin s-home -->
+
+    <!-- ── CHOIX DIFFICULTÉ ── -->
+    <div class="sc" id="s-diff">
+      <div style="display:flex; align-items:center; gap:9px; width:100%;">
+        <button class="btn btn-ghost btn-sm" onclick="nav('home')">← Accueil</button>
+        <span style="font-size:.9rem; font-weight:800;">🧮 Quiz Maths</span>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <div style="font-size:1.6rem; margin-bottom:8px;">🧮</div>
+        <div style="font-weight:800; color:var(--blue);">Choisis ton niveau</div>
+        <div style="font-size:.63rem; color:var(--sub); margin-top:4px;">Plus difficile = plus de points !</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; width:100%;">
+        <div class="card diff-card" onclick="startQuiz('easy')" style="border-left:3px solid var(--green);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:800;">🟢 Facile</div>
+              <div style="font-size:.62rem; color:var(--sub); margin-top:2px;">12 questions · 12s chacune</div>
+            </div>
+            <div style="font-size:.72rem; font-weight:800; color:var(--green);">+10 à +80 pts</div>
+          </div>
+        </div>
+        <div class="card diff-card" onclick="startQuiz('medium')" style="border-left:3px solid var(--gold);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:800;">🟡 Moyen</div>
+              <div style="font-size:.62rem; color:var(--sub); margin-top:2px;">12 questions · 9s chacune</div>
+            </div>
+            <div style="font-size:.72rem; font-weight:800; color:var(--gold);">+20 à +150 pts</div>
+          </div>
+        </div>
+        <div class="card diff-card" onclick="startQuiz('hard')" style="border-left:3px solid var(--orange);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:800;">🟠 Difficile</div>
+              <div style="font-size:.62rem; color:var(--sub); margin-top:2px;">15 questions · 7s chacune</div>
+            </div>
+            <div style="font-size:.72rem; font-weight:800; color:var(--orange);">+40 à +300 pts</div>
+          </div>
+        </div>
+        <div class="card diff-card" onclick="startQuiz('expert')" style="border-left:3px solid var(--red);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:800;">🔴 Expert</div>
+              <div style="font-size:.62rem; color:var(--sub); margin-top:2px;">15 questions · 5s chacune</div>
+            </div>
+            <div style="font-size:.72rem; font-weight:800; color:var(--red);">+60 à +500 pts</div>
+          </div>
+        </div>
+        <div class="card diff-card" onclick="startGeo()" style="border-left:3px solid var(--cyan);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:800;">🌍 Géographie</div>
+              <div style="font-size:.62rem; color:var(--sub); margin-top:2px;">10 questions · 12s chacune</div>
+            </div>
+            <div style="font-size:.72rem; font-weight:800; color:var(--cyan);">+20 à +200 pts</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── QUIZ (jeu) ── -->
+    <div class="sc" id="s-quiz">
+      <div class="qwrap">
+        <!-- Top bar -->
+        <div class="qtop">
+          <div class="qtimer">
+            <svg width="54" height="54">
+              <circle cx="27" cy="27" r="22" fill="none" stroke="var(--card2)" stroke-width="4"/>
+              <circle id="timerArc" cx="27" cy="27" r="22" fill="none" stroke="var(--blue)" stroke-width="4"
+                stroke-dasharray="138" stroke-dashoffset="0" style="transform-origin:27px 27px; transform:rotate(-90deg); transition:stroke-dashoffset .1s;"/>
+            </svg>
+            <div class="qtimer-n" id="timerN">12</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:.6rem; color:var(--sub);">Question</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:.92rem; font-weight:700;">
+              <span id="qNum">1</span>/<span id="qTot">12</span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:.6rem; color:var(--sub);">Score</div>
+            <div id="qScore" style="font-family:'JetBrains Mono',monospace; font-size:.92rem; font-weight:700; color:var(--gold);">0</div>
+          </div>
+        </div>
+
+        <!-- Barre de progression -->
+        <div class="qprog"><div class="qprog-fill" id="qProgFill" style="width:0%;"></div></div>
+
+        <!-- Question -->
+        <div class="qcard">
+          <div class="qcat" id="qCat">MATHS</div>
+          <div class="qtext" id="qText">Chargement…</div>
+        </div>
+
+        <!-- Choix de réponses -->
+        <div class="qgrid" id="qGrid"></div>
+
+        <!-- Feedback -->
+        <div class="qfb" id="qFb"></div>
+      </div>
+    </div>
+
+    <!-- ── RÉSULTAT ── -->
+    <div class="sc" id="s-result">
+      <div class="result-wrap">
+        <div class="result-emoji" id="rEmoji">🏆</div>
+        <div class="result-title" id="rTitle">Résultat</div>
+        <div class="result-pts" id="rPts">+0 pts</div>
+
+        <div class="card" style="width:100%;">
+          <div class="sr"><div class="sl">Bonnes réponses</div><div class="sv" id="rBonnes">0/0</div></div>
+          <div class="sr"><div class="sl">Score</div><div class="sv" id="rScore">0</div></div>
+          <div class="sr"><div class="sl">Temps moyen</div><div class="sv" id="rTemps">—</div></div>
+          <div class="sr"><div class="sl">Total mes points</div><div class="sv" id="rTotal" style="color:var(--gold);">0 pts</div></div>
+        </div>
+
+        <button class="btn btn-gold" id="replayBtn" onclick="nav('diff')">🔄 Rejouer</button>
+        <button class="btn btn-ghost" onclick="nav('home')">🏠 Accueil</button>
+      </div>
+    </div>
+
+    <!-- ── GRATTAGE ── -->
+    <div class="sc" id="s-scratch">
+      <div style="display:flex; align-items:center; gap:9px; width:100%;">
+        <button class="btn btn-ghost btn-sm" onclick="nav('home')">← Accueil</button>
+        <span style="font-size:.9rem; font-weight:800;">🎰 Carte à Gratter</span>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; align-items:center; gap:14px; padding:16px;">
+        <div style="font-size:.66rem; color:var(--sub);">2 cases identiques = tu gagnes ! 🎉</div>
+        <div class="sgrid" id="sGrid"></div>
+        <div id="sResult" style="font-size:.82rem; font-weight:800; text-align:center; min-height:24px; color:var(--gold);"></div>
+        <button class="btn btn-green" id="sBtnReveal" onclick="revealAll()">✋ Gratter maintenant</button>
+        <button class="btn btn-ghost" id="sBtnNew" style="display:none;" onclick="goScratch()">🔄 Nouvelle carte (10 min)</button>
+      </div>
+
+      <div class="card2" style="text-align:center; font-size:.62rem; color:var(--sub);">
+        🎰 Totalement gratuit · Jackpot 300 pts · 1 carte toutes les 10 min
+      </div>
+    </div>
+
+    <!-- ── TOURNOI 1v1 ── -->
+    <div class="sc" id="s-tournoi">
+      <div style="display:flex; align-items:center; gap:9px; width:100%;">
+        <button class="btn btn-ghost btn-sm" onclick="nav('home')">← Accueil</button>
+        <span style="font-size:.9rem; font-weight:800;">⚔️ Tournoi 1v1</span>
+      </div>
+
+      <!-- Lobby -->
+      <div id="tLobby" style="width:100%; display:flex; flex-direction:column; gap:10px;">
+        <div class="card" style="text-align:center; padding:16px;">
+          <div style="font-size:2rem; margin-bottom:7px;">⚔️</div>
+          <div style="font-weight:800; font-size:.9rem; color:var(--orange);">Défie un joueur !</div>
+          <div style="font-size:.63rem; color:var(--sub); margin-top:5px; line-height:1.5;">
+            Même 10 questions en simultané.<br>
+            Le meilleur score gagne <strong style="color:var(--gold);">300 pts bonus !</strong>
+          </div>
+        </div>
+
+        <div class="card2" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:13px;">
+          <div style="font-size:.62rem; color:var(--sub);">Ton code de duel</div>
+          <div id="tCode" style="font-family:'JetBrains Mono',monospace; font-size:1.3rem; font-weight:700; color:var(--orange); letter-spacing:3px;">——</div>
+          <button class="btn btn-ghost btn-sm" onclick="copyTCode()">📋 Copier le code</button>
+        </div>
+
+        <div class="fg">
+          <label for="tJoinInput">Code de l'adversaire</label>
+          <input type="text" id="tJoinInput" placeholder="Colle le code ici…" maxlength="12" style="text-transform:uppercase;">
+        </div>
+        <button class="btn btn-orange" onclick="joinDuel()">⚔️ Rejoindre ce duel</button>
+        <button class="btn btn-ghost" onclick="createDuel()">🆕 Créer un nouveau duel</button>
+      </div>
+
+      <!-- Jeu tournoi -->
+      <div id="tGame" style="width:100%; display:none; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:.85rem; font-weight:700;">Q<span id="tQNum">1</span>/10</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:.85rem; font-weight:700; color:var(--orange);">⏱ <span id="tTimer">8</span>s</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:.85rem; font-weight:700; color:var(--gold);">⭐ <span id="tMy">0</span></div>
+        </div>
+        <div class="qprog"><div class="qprog-fill" id="tProgFill" style="width:0%; background:var(--orange);"></div></div>
+        <div class="qcard">
+          <div class="qcat" id="tCat">QUIZ</div>
+          <div class="qtext" id="tTxt">—</div>
+        </div>
+        <div class="qgrid" id="tGrid"></div>
+      </div>
+
+      <!-- Résultat tournoi -->
+      <div id="tResult" style="width:100%; display:none; flex-direction:column; align-items:center; gap:12px;">
+        <div class="result-emoji" id="tREmoji">🏆</div>
+        <div class="result-title" id="tRTitle">—</div>
+        <div class="result-pts" id="tRPts">+0 pts</div>
+        <div class="card" style="width:100%;">
+          <div class="sr"><div class="sl">Ton score</div><div class="sv" id="tRMyS">0/10</div></div>
+          <div class="sr"><div class="sl">Adversaire</div><div class="sv" id="tRAdvS">0/10</div></div>
+        </div>
+        <button class="btn btn-orange" onclick="resetTournoi()">⚔️ Nouveau duel</button>
+        <button class="btn btn-ghost" onclick="nav('home')">🏠 Accueil</button>
+      </div>
+    </div>
+
+    <!-- ── CLASSEMENT ── -->
+    <div class="sc" id="s-lb">
+      <div style="font-size:.92rem; font-weight:800; width:100%;">🏆 Classement</div>
+      <div id="lbList" style="width:100%; display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+
+    <!-- ── NOTIFICATIONS ── -->
+    <div class="sc" id="s-notifs">
+      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+        <div style="font-size:.92rem; font-weight:800;">🔔 Notifications</div>
+        <button class="btn btn-ghost btn-sm" onclick="clearNotifs()">Effacer tout</button>
+      </div>
+      <div id="notifList" style="width:100%; display:flex; flex-direction:column; gap:7px;"></div>
+    </div>
+
+    <!-- ── PROFIL ── -->
+    <div class="sc" id="s-profil">
+      <div style="font-size:.92rem; font-weight:800; width:100%;">👤 Mon Profil</div>
+
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:13px; margin-bottom:13px;">
+          <div class="prof-av" id="profAv" onclick="document.getElementById('photoIn').click();">
+            <span id="profAvLetter">J</span>
+            <div class="prof-cam">📷</div>
+          </div>
+          <input type="file" id="photoIn" accept="image/*" style="display:none;" onchange="uploadPhoto(event)">
+          <div>
+            <div style="font-weight:800; font-size:.9rem;" id="pName">—</div>
+            <div style="font-size:.65rem; color:var(--sub);" id="pPhone">—</div>
+            <div style="font-size:.62rem; color:var(--green); margin-top:2px;" id="pLevel">Niveau 1 · Débutant</div>
+          </div>
+        </div>
+        <div class="sr"><div class="sl">Points</div><div class="sv" id="pPts" style="color:var(--gold);">0 pts</div></div>
+        <div class="sr"><div class="sl">Valeur Wave</div><div class="sv" id="pVal" style="color:var(--green);">0 F CFA</div></div>
+        <div class="sr"><div class="sl">Parties jouées</div><div class="sv" id="pGames">0</div></div>
+        <div class="sr"><div class="sl">Meilleur score</div><div class="sv" id="pBest">0</div></div>
+        <div class="sr"><div class="sl">Streak</div><div class="sv" id="pStreak">0 🔥</div></div>
+      </div>
+
+      <button class="btn btn-gold" onclick="showConvert()">💰 Convertir mes points → Wave</button>
+      <button class="btn btn-ghost" onclick="nav('settings')">⚙️ Paramètres</button>
+      <button class="btn btn-ghost" onclick="nav('privacy')">📄 Politique de confidentialité</button>
+    </div>
+
+    <!-- ── PARAMÈTRES ── -->
+    <div class="sc" id="s-settings">
+      <div style="display:flex; align-items:center; gap:9px; width:100%;">
+        <button class="btn btn-ghost btn-sm" onclick="nav('profil')">← Profil</button>
+        <span style="font-size:.9rem; font-weight:800;">⚙️ Paramètres</span>
+      </div>
+
+      <div class="card">
+        <div class="srow">
+          <div><div class="srow-label">🔔 Sons</div><div class="srow-sub">Effets sonores du jeu</div></div>
+          <button class="tog on" id="togSon" onclick="toggleSetting('son', this)"></button>
+        </div>
+        <div class="srow">
+          <div><div class="srow-label">📳 Vibrations</div><div class="srow-sub">Retour haptique</div></div>
+          <button class="tog on" id="togVib" onclick="toggleSetting('vib', this)"></button>
+        </div>
+        <div class="srow">
+          <div><div class="srow-label">🎊 Confettis</div><div class="srow-sub">Animations de victoire</div></div>
+          <button class="tog on" id="togConf" onclick="toggleSetting('conf', this)"></button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="sec-title">Partager l'app</div>
+        <button class="btn btn-cyan" onclick="shareApp()">🤝 Inviter un ami</button>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:7px;">
+        <div class="sec-title">Compte</div>
+        <button class="btn btn-danger" onclick="logout()">🚪 Se déconnecter</button>
+      </div>
+
+      <div style="font-size:.57rem; color:var(--sub); text-align:center;">
+        MathWin CI v4.0 · 100% Gratuit · Google AdSense
+      </div>
+    </div>
+
+    <!-- ── POLITIQUE DE CONFIDENTIALITÉ ── -->
+    <div class="sc" id="s-privacy">
+      <div style="display:flex; align-items:center; gap:9px; width:100%;">
+        <button class="btn btn-ghost btn-sm" onclick="nav('profil')">← Profil</button>
+        <span style="font-size:.9rem; font-weight:800;">📄 Confidentialité</span>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="priv-block">
+          <h4>🎮 100% Gratuit</h4>
+          <p>Aucun paiement requis. Tous les jeux sont totalement gratuits. Les revenus de MathWin CI proviennent uniquement de la publicité Google AdSense.</p>
+        </div>
+        <div class="priv-block">
+          <h4>⭐ Conversion des Points</h4>
+          <p><strong style="color:var(--gold);">1 000 points = 500 F CFA</strong> via Wave Money.<br>
+          Financé par les revenus publicitaires. Minimum 1 000 pts requis. Traitement sous 24 heures ouvrées. Maximum 1 demande par semaine.</p>
+        </div>
+        <div class="priv-block">
+          <h4>📊 Données Collectées</h4>
+          <p>Nous collectons uniquement : ton nom d'affichage et ton numéro de téléphone (pour les conversions Wave). Ces données sont stockées localement sur ton appareil. Aucune donnée bancaire n'est collectée ou stockée.</p>
+        </div>
+        <div class="priv-block">
+          <h4>📢 Publicité Google AdSense</h4>
+          <p>MathWin CI utilise Google AdSense pour afficher des annonces. Google peut utiliser des cookies pour personnaliser les annonces. Tu peux gérer tes préférences sur google.com/settings/ads.</p>
+        </div>
+        <div class="priv-block">
+          <h4>⚖️ Règles du Jeu</h4>
+          <p>Âge minimum : 18 ans. Un seul compte par personne. Toute tentative de triche entraîne la suspension définitive du compte. MathWin CI se réserve le droit de modifier les règles à tout moment.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- fin .screens -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav" id="bnav">
+    <div class="bni on" id="bni-home"   onclick="nav('home')">  <div class="ico">🏠</div>Accueil</div>
+    <div class="bni"    id="bni-lb"     onclick="nav('lb')">    <div class="ico">🏆</div>Top</div>
+    <div class="bni"    id="bni-notifs" onclick="nav('notifs')"><div class="ico">🔔</div>Notifs</div>
+    <div class="bni"    id="bni-profil" onclick="nav('profil')"><div class="ico">👤</div>Profil</div>
+  </nav>
+
+</div>
+<!-- fin #app -->
+
+<!-- ══════════════════════════════════════ -->
+<!--  OVERLAYS / MODALES                   -->
+<!-- ══════════════════════════════════════ -->
+
+<!-- Conversion Points → VITE API -->
+<div class="overlay" id="ov-conv">
+  <div class="modal">
+    <div class="modal-handle"></div>
+
+    <!-- État normal -->
+    <div id="conv-normal">
+      <div style="text-align:center;">
+        <div style="font-size:2rem;">⭐💰</div>
+        <h3>Convertir mes points</h3>
+        <p class="modal-sub">Paiement instantané via VITE API</p>
+      </div>
+
+      <div class="conv-rate">
+        <div class="cr">1 000 pts = 500 F CFA</div>
+        <div class="cs">Powered by VITE API — Aboudev Labs 🇨🇮</div>
+      </div>
+
+      <div class="card2" style="display:flex; flex-direction:column; gap:7px;">
+        <div style="display:flex; justify-content:space-between;">
+          <span style="font-size:.67rem; color:var(--sub);">Tes points actuels</span>
+          <span id="convPts" style="font-weight:800; color:var(--gold);">0 pts</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="font-size:.67rem; color:var(--sub);">Montant à recevoir</span>
+          <span id="convVal" style="font-weight:800; color:var(--green);">0 F CFA</span>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label for="convPhone">Numéro de téléphone</label>
+        <input type="tel" id="convPhone" placeholder="07 XX XX XX XX" maxlength="10">
+      </div>
+
+      <div class="fg">
+        <label for="convOp">Opérateur</label>
+        <select id="convOp" style="width:100%;background:var(--card2);border:1px solid var(--bdr);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.85rem;outline:none;">
+          <option value="wave">🌊 Wave CI</option>
+          <option value="orange">🟠 Orange Money</option>
+          <option value="moov">🔵 Moov Money</option>
+          <option value="mtn">🟡 MTN MoMo</option>
+        </select>
+      </div>
+
+      <button class="btn btn-gold" onclick="sendConvert()">⚡ Recevoir maintenant</button>
+      <button class="btn btn-ghost" onclick="closeOverlay('ov-conv')">Annuler</button>
+
+      <p style="font-size:.57rem; color:var(--sub); text-align:center; line-height:1.5;">
+        Minimum 1 000 pts · Paiement instantané · Powered by VITE API
+      </p>
+    </div>
+
+    <!-- État chargement -->
+    <div id="conv-loading" style="display:none; text-align:center; padding:20px 0;">
+      <div style="font-size:2.5rem; margin-bottom:12px;">⏳</div>
+      <div style="font-weight:800; margin-bottom:6px;">Traitement en cours...</div>
+      <div style="font-size:.75rem; color:var(--sub);">VITE API contacte l'opérateur</div>
+    </div>
+
+    <!-- État succès -->
+    <div id="conv-success" style="display:none; text-align:center; padding:10px 0;">
+      <div style="font-size:2.5rem; margin-bottom:12px;">✅</div>
+      <div style="font-weight:900; font-size:1.1rem; color:var(--green); margin-bottom:8px;">Paiement envoyé !</div>
+      <div id="conv-success-msg" style="font-size:.78rem; color:var(--sub); margin-bottom:16px; line-height:1.6;"></div>
+      <div id="conv-tx-id" style="font-family:'JetBrains Mono',monospace; font-size:.65rem; color:var(--sub); background:var(--card2); padding:8px; border-radius:8px; margin-bottom:16px;"></div>
+      <button class="btn btn-gold" onclick="closeOverlay('ov-conv')">✅ Fermer</button>
+    </div>
+
+    <!-- État erreur -->
+    <div id="conv-error" style="display:none; text-align:center; padding:10px 0;">
+      <div style="font-size:2.5rem; margin-bottom:12px;">❌</div>
+      <div style="font-weight:900; color:var(--red); margin-bottom:8px;">Paiement échoué</div>
+      <div id="conv-error-msg" style="font-size:.78rem; color:var(--sub); margin-bottom:16px;"></div>
+      <button class="btn btn-gold" onclick="resetConvModal()">🔄 Réessayer</button>
+      <button class="btn btn-ghost" onclick="closeOverlay('ov-conv')">Annuler</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Bonus quotidien -->
+<div class="overlay" id="ov-bonus">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:center;">
+      <div style="font-size:2.5rem;">🎁</div>
+      <h3>Bonus quotidien !</h3>
+      <p class="modal-sub" id="bonusStreak">Streak 1 jour 🔥</p>
+    </div>
+
+    <div id="bonusAmt" style="text-align:center; font-family:'JetBrains Mono',monospace; font-size:2.2rem; font-weight:700; color:var(--gold);">
+      +50 pts
+    </div>
+
+    <div class="card2" style="text-align:center; font-size:.65rem; color:var(--sub);">
+      Reviens chaque jour pour garder ton streak !<br>
+      Streak 3j = 75 pts · Streak 7j = 100 pts 🔥
+    </div>
+
+    <button class="btn btn-gold" onclick="closeOverlay('ov-bonus')">🎉 Super !</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  JAVASCRIPT                           -->
+<!-- ══════════════════════════════════════ -->
+<script>
+/* ═══════════════════════════════════════
+   MATHWIN CI — app.js
+   Jeux gratuits · Points → Argent Wave
+   ═══════════════════════════════════════ */
+
+'use strict';
+
+// ══════════════════════════════════════
+// 1. STATE — données du joueur
+// ══════════════════════════════════════
+const S = {
+  name: '', phone: '', code: '',
+  pts: 0, games: 0, best: 0,
+  streak: 0, lastBonus: '',
+  // quiz
+  qs: [], qi: 0, score: 0, bonnes: 0, totalT: 0,
+  diff: 'easy', qTot: 12, qTime: 12,
+  timer: null, locked: false, isGeo: false,
+  // tournoi
+  tQs: [], tQi: 0, tMy: 0, tAdv: 0, tTimer: null, tCode: '',
+  // scratch
+  sVals: [], sRev: 0, sActive: false, sLast: 0,
+};
+
+const SAVE_KEY = 'mwci_v4';
+
+// ══════════════════════════════════════
+// 0. SERVEUR MATHWIN (Render.com)
+// ══════════════════════════════════════
+const MW_SERVER = 'https://mathwin-server.onrender.com';
+
+async function mwPost(endpoint, body) {
+  try {
+    await fetch(MW_SERVER + endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  } catch(e) {
+    // Silencieux — le jeu continue même si le serveur ne répond pas
+  }
+}
+
+async function mwGet(endpoint) {
+  try {
+    const r = await fetch(MW_SERVER + endpoint);
+    return await r.json();
+  } catch(e) {
+    return null;
+  }
+}
+
+function stateSave() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify({
+    name: S.name, phone: S.phone, code: S.code,
+    pts: S.pts, games: S.games, best: S.best,
+    streak: S.streak, lastBonus: S.lastBonus, sLast: S.sLast,
+  }));
+}
+function stateLoad() {
+  try { Object.assign(S, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); }
+  catch(e) {}
+}
+
+// ══════════════════════════════════════
+// 2. NIVEAUX
+// ══════════════════════════════════════
+const LEVELS = [
+  { min: 0,   lv: 1, name: 'Débutant' },
+  { min: 10,  lv: 2, name: 'Joueur' },
+  { min: 30,  lv: 3, name: 'Compétiteur' },
+  { min: 70,  lv: 4, name: 'Expert' },
+  { min: 150, lv: 5, name: 'Champion' },
+];
+function getLevel() {
+  return [...LEVELS].reverse().find(l => S.games >= l.min) || LEVELS[0];
+}
+
+// ══════════════════════════════════════
+// 3. UTILITAIRES
+// ══════════════════════════════════════
+function $s(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+function $e(id) { return document.getElementById(id); }
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+// ══════════════════════════════════════
+// 4. UI UPDATE
+// ══════════════════════════════════════
+function updateUI() {
+  const lv = getLevel();
+  $s('ptsChip',  S.pts.toLocaleString());
+  $s('lvChip',   'Niv.' + lv.lv);
+  $s('heroPts',  S.pts.toLocaleString());
+  const heroAmount = Math.floor(S.pts / 1000) * 500;
+  $s('heroVal', heroAmount > 0 ? '= ' + heroAmount.toLocaleString() + ' F CFA' : '1 000 pts = 500 F CFA Wave');
+  $s('pName',    S.name  || '—');
+  $s('pPhone',   S.phone || '—');
+  $s('pLevel',   'Niveau ' + lv.lv + ' · ' + lv.name);
+  $s('pPts',     S.pts.toLocaleString() + ' pts');
+  const profAmount = Math.floor(S.pts / 1000) * 500;
+  $s('pVal', profAmount > 0 ? profAmount.toLocaleString() + ' F CFA' : '1 000 pts = 500 F CFA');
+  $s('pGames',   S.games);
+  $s('pBest',    S.best);
+  $s('pStreak',  (S.streak || 0) + ' 🔥');
+  // Lettre avatar
+  const avLetter = $e('profAvLetter');
+  if (avLetter) avLetter.textContent = (S.name || 'J')[0].toUpperCase();
+}
+
+// ══════════════════════════════════════
+// 5. NAVIGATION
+// ══════════════════════════════════════
+const SCREENS = ['home', 'diff', 'quiz', 'result', 'scratch', 'tournoi', 'lb', 'notifs', 'profil', 'settings', 'privacy'];
+
+function nav(id) {
+  SCREENS.forEach(s => {
+    const el = $e('s-' + s);
+    if (el) el.classList.remove('on');
+  });
+  const el = $e('s-' + id);
+  if (el) el.classList.add('on');
+
+  // Bottom nav active
+  const NAV_PARENT = { settings: 'profil', privacy: 'profil' };
+  const activeNav = NAV_PARENT[id] || id;
+  ['home', 'lb', 'notifs', 'profil'].forEach(n => {
+    const b = $e('bni-' + n);
+    if (b) b.classList.toggle('on', n === activeNav);
+  });
+
+  // Cacher nav pendant le quiz
+  const bnav = $e('bnav');
+  if (bnav) bnav.style.display = ['quiz', 'result'].includes(id) ? 'none' : 'flex';
+
+  // Actions par écran
+  if (id === 'lb') buildLeaderboard();
+  if (id === 'notifs') renderNotifs();
+  if (id === 'tournoi') initTournoi();
+  if (id === 'scratch') checkScratchCooldown();
+}
+
+function goBack() { nav('home'); }
+
+// ══════════════════════════════════════
+// 6. TOAST
+// ══════════════════════════════════════
+let toastTimer;
+function toast(msg, duration = 2800) {
+  const el = $e('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+}
+
+// ══════════════════════════════════════
+// 7. OVERLAYS
+// ══════════════════════════════════════
+function openOverlay(id) { const el = $e(id); if (el) el.classList.add('on'); }
+function closeOverlay(id) { const el = $e(id); if (el) el.classList.remove('on'); }
+
+function setupOverlays() {
+  document.querySelectorAll('.overlay').forEach(o => {
+    o.addEventListener('click', e => {
+      if (e.target === o) o.classList.remove('on');
+    });
+  });
+}
+
+// ══════════════════════════════════════
+// 8. CONFETTI
+// ══════════════════════════════════════
+const SETTINGS = { son: true, vib: true, conf: true };
+
+function confetti() {
+  if (!SETTINGS.conf) return;
+  const emojis = ['🎉', '⭐', '🏆', '✨', '🎊', '💫', '🌟'];
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.textContent = emojis[rand(0, emojis.length - 1)];
+      el.style.left = rand(0, 100) + 'vw';
+      el.style.animationDuration = (1.4 + Math.random()) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }, i * 70);
+  }
+}
+
+// ══════════════════════════════════════
+// 9. INSCRIPTION
+// ══════════════════════════════════════
+function register() {
+  const name  = ($e('obName')?.value  || '').trim();
+  const phone = ($e('obPhone')?.value || '').trim();
+  const promo = ($e('obPromo')?.value || '').trim().toUpperCase();
+
+  if (name.length < 2)                    { toast('✏️ Saisis ton nom complet.'); return; }
+  if (phone.replace(/\s/g, '').length < 8) { toast('📱 Numéro de téléphone invalide.'); return; }
+
+  S.name  = name;
+  S.phone = phone;
+  S.code  = 'MW' + phone.slice(-4) + Math.random().toString(36).slice(2, 5).toUpperCase();
+  S.pts   = promo ? 2050 : 2000; // 🎁 2000 pts offerts à la connexion pour tester l'API VITE
+
+  stateSave();
+
+  // ── Envoyer inscription au serveur Render ──
+  mwPost('/api/register', { nom: name, telephone: phone, code: S.code });
+
+  $e('onboard').style.display = 'none';
+  updateUI();
+  initBonus();
+  addNotif('🎉', 'Bienvenue ' + name + ' !', '🎁 2 000 pts de bienvenue ! Teste le retrait via VITE API →  Profil > Convertir');
+  addNotif('⚡', 'Bonus API Test', '2 000 pts = 1 000 F CFA disponibles. Clique sur 💰 Convertir pour tester !');
+  toast(promo ? '🤝 Code accepté ! +2 050 pts bonus !' : '🎉 Bienvenue ' + name + ' ! 🎁 2 000 pts offerts !', 4000);
+}
+
+function togglePromoField() {
+  const wrap = $e('obPromoWrap');
+  const chk  = $e('obPromoChk');
+  if (wrap && chk) wrap.style.display = chk.checked ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════
+// 10. BONUS QUOTIDIEN
+// ══════════════════════════════════════
+function initBonus() {
+  const today = new Date().toDateString();
+  const wrap  = $e('bonusWrap');
+  const sub   = $e('bonusSub');
+  const claimed = (S.lastBonus === today);
+  if (wrap) { wrap.style.opacity = claimed ? '.5' : '1'; wrap.style.pointerEvents = claimed ? 'none' : 'auto'; }
+  if (sub)  sub.textContent = claimed ? 'Reviens demain !' : 'Clique pour récupérer !';
+}
+
+function claimBonus() {
+  const today = new Date().toDateString();
+  if (S.lastBonus === today) { toast('Déjà récupéré aujourd\'hui !'); return; }
+  S.streak    = (S.streak || 0) + 1;
+  S.lastBonus = today;
+  const pts   = S.streak >= 7 ? 100 : S.streak >= 3 ? 75 : 50;
+  S.pts += pts;
+  stateSave();
+  updateUI();
+  initBonus();
+  $s('bonusAmt',    '+' + pts + ' pts ⭐');
+  $s('bonusStreak', 'Streak ' + S.streak + ' jour' + (S.streak > 1 ? 's' : '') + ' 🔥');
+  openOverlay('ov-bonus');
+  addNotif('🎁', 'Bonus quotidien !', '+' + pts + ' pts · Streak ' + S.streak + ' jour' + (S.streak > 1 ? 's' : ''));
+}
+
+// ══════════════════════════════════════
+// 11. NOTIFICATIONS
+// ══════════════════════════════════════
+function getNotes()    { try { return JSON.parse(localStorage.getItem('notes_' + S.phone) || '[]'); } catch(e) { return []; } }
+function saveNotes(arr) { if (S.phone) localStorage.setItem('notes_' + S.phone, JSON.stringify(arr.slice(0, 30))); }
+
+function addNotif(icon, title, msg) {
+  const notes = getNotes();
+  notes.unshift({ icon, title, msg, date: Date.now(), read: false });
+  saveNotes(notes);
+  const dot = $e('bellDot');
+  if (dot) dot.style.display = 'block';
+}
+
+function renderNotifs() {
+  const notes = getNotes();
+  notes.forEach(n => (n.read = true));
+  saveNotes(notes);
+  const dot = $e('bellDot');
+  if (dot) dot.style.display = 'none';
+  const el = $e('notifList');
+  if (!el) return;
+  if (!notes.length) {
+    el.innerHTML = '<div class="empty">🔔 Aucune notification</div>';
+    return;
+  }
+  el.innerHTML = notes.map(n => `
+    <div class="notif-item ${n.read ? '' : 'unread'}">
+      <div class="notif-ico">${n.icon}</div>
+      <div>
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-msg">${n.msg}</div>
+        <div class="notif-date">${new Date(n.date).toLocaleString('fr')}</div>
+      </div>
+    </div>`).join('');
+}
+
+function clearNotifs() { saveNotes([]); renderNotifs(); toast('🗑️ Notifications effacées'); }
+
+// ══════════════════════════════════════
+// 12. LEADERBOARD
+// ══════════════════════════════════════
+const DEMO_PLAYERS = [
+  { name: 'Koné Moussa',     pts: 3420 },
+  { name: 'Diallo Fatou',    pts: 2810 },
+  { name: 'Traoré Ibrahim',  pts: 2340 },
+  { name: 'Coulibaly Aïcha', pts: 1980 },
+  { name: 'Bamba Seydou',    pts: 1650 },
+  { name: 'Sanogo Mariam',   pts: 1240 },
+  { name: 'Touré Aminata',   pts: 980  },
+  { name: 'Dosso Issouf',    pts: 720  },
+];
+
+async function buildLeaderboard() {
+  const el = $e('lbList');
+  if (!el) return;
+
+  // Essayer de charger le vrai leaderboard du serveur
+  const res = await mwGet('/api/leaderboard');
+  let players;
+
+  if (res && res.ok && res.joueurs && res.joueurs.length > 0) {
+    players = res.joueurs.map(j => ({
+      name: j.nom,
+      pts:  j.pts,
+      me:   j.telephone === S.phone
+    }));
+    // Ajouter le joueur courant s'il n'est pas dedans
+    if (!players.find(p => p.me)) {
+      players.push({ name: S.name || 'Toi', pts: S.pts, me: true });
+      players.sort((a, b) => b.pts - a.pts);
+      players = players.slice(0, 20);
+    }
+  } else {
+    // Fallback : joueurs de démo + joueur courant
+    players = [{ name: S.name || 'Toi', pts: S.pts, me: true }, ...DEMO_PLAYERS]
+      .sort((a, b) => b.pts - a.pts).slice(0, 10);
+  }
+
+  const rankClass = i => i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+  const rankEmoji = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + '';
+  el.innerHTML = players.map((p, i) => `
+    <div class="lb-item ${p.me ? 'lb-me' : ''}">
+      <div class="lb-rank ${rankClass(i)}">${rankEmoji(i)}</div>
+      <div class="lb-av">${(p.name || '?')[0].toUpperCase()}</div>
+      <div class="lb-name">${p.name}${p.me ? ' 👈' : ''}</div>
+      <div class="lb-pts">${(p.pts || 0).toLocaleString()} pts</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════
+// 13. CONVERSION POINTS → VITE API
+// ══════════════════════════════════════
+const VITE_API_KEY = 'vite_sk_c3266d3d3c1b8e5d34b4b264';
+const VITE_API_URL = 'https://viteapi.onrender.com/api/v1';
+
+function showConvert() {
+  $s('convPts', S.pts.toLocaleString() + ' pts');
+  $s('convVal', (Math.floor(S.pts / 1000) * 500).toLocaleString() + ' F CFA');
+  resetConvModal();
+  openOverlay('ov-conv');
+}
+
+function resetConvModal() {
+  $e('conv-normal').style.display  = 'block';
+  $e('conv-loading').style.display = 'none';
+  $e('conv-success').style.display = 'none';
+  $e('conv-error').style.display   = 'none';
+}
+
+async function sendConvert() {
+  const phone = ($e('convPhone')?.value || '').replace(/\s/g, '');
+  const op    = $e('convOp')?.value || 'wave';
+
+  if (S.pts < 1000) { toast('❌ Minimum 1 000 pts. Tu en as ' + S.pts + '.'); return; }
+  if (phone.length < 8) { toast('📱 Saisis ton numéro.'); return; }
+
+  const amount = Math.floor(S.pts / 1000) * 500;
+
+  // Afficher chargement
+  $e('conv-normal').style.display  = 'none';
+  $e('conv-loading').style.display = 'block';
+
+  try {
+    const res = await fetch(VITE_API_URL + '/payer', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-vite-key': VITE_API_KEY
+      },
+      body: JSON.stringify({
+        numero:      phone,
+        montant:     amount,
+        operateur:   op,
+        description: 'Retrait MathWin CI — ' + S.name,
+        reference:   'MWC-' + Date.now()
+      })
+    });
+
+    const data = await res.json();
+
+    if (data.statut === 'succes') {
+      // Déduire les points
+      S.pts -= Math.floor(S.pts / 1000) * 1000;
+      stateSave();
+      updateUI();
+
+      // ── Enregistrer la conversion sur le serveur Render ──
+      mwPost('/api/convert', {
+        telephone: S.phone,
+        nom:       S.name,
+        montant:   amount,
+        operateur: op,
+        statut:    'succes'
+      });
+
+      // Afficher succès
+      $e('conv-loading').style.display = 'none';
+      $e('conv-success').style.display = 'block';
+      const msgEl = $e('conv-success-msg');
+      if (msgEl) msgEl.innerHTML = amount.toLocaleString() + ' F CFA envoyés sur ' + op.toUpperCase() + '<br>Numéro : ' + phone;
+      $s('conv-tx-id', '🔖 TX: ' + data.transaction_id);
+
+      addNotif('💰', 'Paiement reçu !', amount.toLocaleString() + ' F CFA → ' + op + ' ' + phone);
+      toast('✅ ' + amount.toLocaleString() + ' F CFA envoyés !');
+
+    } else {
+      $e('conv-loading').style.display = 'none';
+      $e('conv-error').style.display   = 'block';
+      $s('conv-error-msg', data.message || 'Une erreur est survenue.');
+    }
+
+  } catch(e) {
+    $e('conv-loading').style.display = 'none';
+    $e('conv-error').style.display   = 'block';
+    $s('conv-error-msg', 'Connexion impossible. Vérifie ta connexion internet.');
+  }
+}
+
+// ══════════════════════════════════════
+// 14. QUIZ MATHS
+// ══════════════════════════════════════
+const DIFF_CONFIG = {
+  easy:   { n: 12, t: 12, pts: [10,  40,  60,  80]  },
+  medium: { n: 12, t:  9, pts: [20,  80, 120, 150]  },
+  hard:   { n: 15, t:  7, pts: [40, 150, 250, 300]  },
+  expert: { n: 15, t:  5, pts: [60, 200, 400, 500]  },
+  geo:    { n: 10, t: 12, pts: [20,  80, 150, 200]  },
+};
+
+function makeMathQuestion(diff) {
+  const level = { easy: 0, medium: 1, hard: 2, expert: 3 }[diff] || 0;
+  const maxNum = [20, 50, 100, 200][level];
+  const ops = level < 2 ? ['+', '-'] : level < 3 ? ['+', '-', '×'] : ['+', '-', '×', '÷'];
+  const op = ops[rand(0, ops.length - 1)];
+  let a = rand(2, maxNum), b = rand(2, maxNum), ans, question;
+
+  if (op === '+') { ans = a + b; question = `${a} + ${b} = ?`; }
+  else if (op === '-') { if (a < b) [a, b] = [b, a]; ans = a - b; question = `${a} − ${b} = ?`; }
+  else if (op === '×') { a = rand(1, 12); b = rand(1, 12); ans = a * b; question = `${a} × ${b} = ?`; }
+  else { b = rand(1, 10); ans = a; question = `${a * b} ÷ ${b} = ?`; }
+
+  const wrongs = new Set();
+  while (wrongs.size < 3) {
+    const w = ans + rand(-6, 6);
+    if (w !== ans && w > 0) wrongs.add(w);
+  }
+  return {
+    q: question,
+    ans: String(ans),
+    choices: [ans, ...wrongs].sort(() => Math.random() - .5).map(String),
+    cat: 'MATHS',
+  };
+}
+
+function startQuiz(diff) {
+  S.diff = diff; S.isGeo = false;
+  const cfg = DIFF_CONFIG[diff] || DIFF_CONFIG.easy;
+  S.qs      = Array.from({ length: cfg.n }, () => makeMathQuestion(diff));
+  S.qi      = 0; S.score = 0; S.bonnes = 0; S.totalT = 0; S.locked = false;
+  S.qTot    = cfg.n; S.qTime = cfg.t;
+  $s('qTot', cfg.n);
+  nav('quiz');
+  renderQuestion();
+}
+
+// ══════════════════════════════════════
+// 15. QUIZ GÉOGRAPHIE
+// ══════════════════════════════════════
+const GEO_QUESTIONS = [
+  { q: "Capitale de la Côte d'Ivoire (gouvernement) ?",   a: 'Yamoussoukro', c: ['Abidjan','Yamoussoukro','Bouaké','Daloa'],            cat: "CÔTE D'IVOIRE" },
+  { q: "Capitale économique de la CI ?",                  a: 'Abidjan',      c: ['Abidjan','Yamoussoukro','San-Pédro','Man'],            cat: "CÔTE D'IVOIRE" },
+  { q: "Capitale du Sénégal ?",                           a: 'Dakar',        c: ['Dakar','Saint-Louis','Thiès','Ziguinchor'],            cat: 'SÉNÉGAL'       },
+  { q: "Capitale du Nigeria ?",                           a: 'Abuja',        c: ['Lagos','Kano','Abuja','Ibadan'],                       cat: 'NIGERIA'       },
+  { q: "Ville la plus peuplée du Nigeria ?",              a: 'Lagos',        c: ['Lagos','Abuja','Kano','Port Harcourt'],                cat: 'NIGERIA'       },
+  { q: "Capitale du Ghana ?",                             a: 'Accra',        c: ['Kumasi','Accra','Tamale','Cape Coast'],                cat: 'GHANA'         },
+  { q: "Capitale du Cameroun ?",                          a: 'Yaoundé',      c: ['Yaoundé','Douala','Garoua','Bafoussam'],              cat: 'CAMEROUN'      },
+  { q: "Capitale du Mali ?",                              a: 'Bamako',       c: ['Tombouctou','Ségou','Bamako','Gao'],                  cat: 'MALI'          },
+  { q: "Capitale du Gabon ?",                             a: 'Libreville',   c: ['Libreville','Port-Gentil','Franceville','Oyem'],       cat: 'GABON'         },
+  { q: "Capitale du Togo ?",                              a: 'Lomé',         c: ['Lomé','Sokodé','Kpalimé','Atakpamé'],                cat: 'TOGO'          },
+  { q: "Capitale du Bénin ?",                             a: 'Porto-Novo',   c: ['Cotonou','Abomey','Porto-Novo','Parakou'],             cat: 'BÉNIN'         },
+  { q: "Capitale du Burkina Faso ?",                      a: 'Ouagadougou',  c: ['Bobo-Dioulasso','Banfora','Ouagadougou','Koudougou'], cat: 'BURKINA'       },
+  { q: "Capitale de la Guinée ?",                         a: 'Conakry',      c: ['Conakry','Kankan','Labé','Nzérékoré'],               cat: 'GUINÉE'        },
+  { q: "Capitale du Niger ?",                             a: 'Niamey',       c: ['Zinder','Niamey','Tahoua','Maradi'],                  cat: 'NIGER'         },
+  { q: "Capitale du Maroc ?",                             a: 'Rabat',        c: ['Casablanca','Rabat','Marrakech','Fès'],               cat: 'MAROC'         },
+  { q: "Capitale de l'Éthiopie ?",                       a: 'Addis-Abeba',  c: ['Dire Dawa','Addis-Abeba','Gondar','Mekele'],          cat: 'ÉTHIOPIE'      },
+  { q: "Capitale du Kenya ?",                             a: 'Nairobi',      c: ['Nairobi','Mombasa','Kisumu','Nakuru'],                 cat: 'KENYA'         },
+  { q: "Capitale du Rwanda ?",                            a: 'Kigali',       c: ['Kigali','Butare','Gisenyi','Ruhengeri'],               cat: 'RWANDA'        },
+  { q: "Capitale de la RD Congo ?",                       a: 'Kinshasa',     c: ['Kinshasa','Lubumbashi','Goma','Kisangani'],            cat: 'RD CONGO'      },
+  { q: "Plus grand pays d'Afrique ?",                    a: 'Algérie',      c: ['Algérie','Congo','Soudan','Libye'],                   cat: 'GÉOGRAPHIE'    },
+  { q: "Fleuve le plus long d'Afrique ?",                a: 'Nil',          c: ['Congo','Nil','Niger','Zambèze'],                      cat: 'GÉOGRAPHIE'    },
+  { q: "Plus grand lac d'Afrique ?",                     a: 'Lac Victoria', c: ['Lac Victoria','Lac Tanganyika','Lac Malawi','Lac Tchad'], cat: 'GÉOGRAPHIE'  },
+  { q: "Plus haute montagne d'Afrique ?",                a: 'Kilimandjaro', c: ['Kilimandjaro','Mont Kenya','Rwenzori','Mont Cameroun'],   cat: 'GÉOGRAPHIE'  },
+  { q: "Pays le plus peuplé d'Afrique ?",                a: 'Nigeria',      c: ['Nigeria','Éthiopie','Égypte','RD Congo'],             cat: 'DÉMOGRAPHIE'   },
+  { q: "Monnaie de la Côte d'Ivoire ?",                  a: 'Franc CFA',    c: ['Franc CFA','Naira','Cedi','Shilling'],                cat: 'ÉCONOMIE'      },
+  { q: "Pays africain jamais colonisé ?",                 a: 'Éthiopie',     c: ['Maroc','Éthiopie','Sénégal','Ghana'],                 cat: 'HISTOIRE'      },
+  { q: "Capitale du Sierra Leone ?",                      a: 'Freetown',     c: ['Freetown','Bo','Kenema','Makeni'],                     cat: 'SIERRA LEONE'  },
+  { q: "Capitale du Tchad ?",                             a: "N'Djamena",    c: ["N'Djamena",'Moundou','Sarh','Abéché'],               cat: 'TCHAD'         },
+  { q: "Capitale de Madagascar ?",                        a: 'Antananarivo', c: ['Antananarivo','Toamasina','Antsirabe','Mahajanga'],    cat: 'MADAGASCAR'    },
+  { q: "Pays qui entoure la Gambie ?",                    a: 'Sénégal',      c: ['Guinée','Sénégal','Mali','Mauritanie'],               cat: 'GÉOGRAPHIE'    },
+  { q: "Capitale de l'Algérie ?",                        a: 'Alger',        c: ['Alger','Oran','Constantine','Annaba'],                 cat: 'ALGÉRIE'       },
+  { q: "Capitale de la Tunisie ?",                        a: 'Tunis',        c: ['Tunis','Sfax','Sousse','Bizerte'],                     cat: 'TUNISIE'       },
+  { q: "Capitale de la Zambie ?",                         a: 'Lusaka',       c: ['Lusaka','Livingstone','Kitwe','Ndola'],                cat: 'ZAMBIE'        },
+  { q: "Capitale du Zimbabwe ?",                          a: 'Harare',       c: ['Harare','Bulawayo','Mutare','Gweru'],                  cat: 'ZIMBABWE'      },
+  { q: "Capitale de la Namibie ?",                        a: 'Windhoek',     c: ['Windhoek','Walvis Bay','Swakopmund','Rundu'],          cat: 'NAMIBIE'       },
+  { q: "Combien de pays dans l'UA ?",                    a: '55',           c: ['48','52','55','60'],                                   cat: 'POLITIQUE'     },
+  { q: "Capitale de l'Angola ?",                         a: 'Luanda',       c: ['Luanda','Huambo','Lobito','Benguela'],                 cat: 'ANGOLA'        },
+  { q: "Capitale du Mozambique ?",                        a: 'Maputo',       c: ['Maputo','Beira','Nampula','Nacala'],                   cat: 'MOZAMBIQUE'    },
+  { q: "Surnommé 'géant de l'Afrique' ?",               a: 'Nigeria',      c: ['Nigeria','Afrique du Sud','Congo','Éthiopie'],        cat: 'CULTURE'       },
+  { q: "Capitale de la Mauritanie ?",                     a: 'Nouakchott',   c: ['Nouakchott','Nouadhibou','Kiffa','Rosso'],             cat: 'MAURITANIE'    },
+];
+
+let geoUsed = [];
+
+function startGeo() {
+  if (geoUsed.length > GEO_QUESTIONS.length - 10) geoUsed = [];
+  const available = GEO_QUESTIONS.filter((_, i) => !geoUsed.includes(i));
+  const selected  = available.sort(() => Math.random() - .5).slice(0, 10);
+  selected.forEach(q => geoUsed.push(GEO_QUESTIONS.indexOf(q)));
+
+  S.diff = 'geo'; S.isGeo = true;
+  S.qs   = selected.map(q => ({
+    q: q.q, ans: q.a,
+    choices: [...q.c].sort(() => Math.random() - .5),
+    cat: q.cat,
+  }));
+  S.qi = 0; S.score = 0; S.bonnes = 0; S.totalT = 0; S.locked = false;
+  S.qTot = 10; S.qTime = 12;
+  $s('qTot', 10);
+  nav('quiz');
+  renderQuestion();
+}
+
+// ══════════════════════════════════════
+// 16. QUIZ — RENDER & RÉPONSE
+// ══════════════════════════════════════
+function renderQuestion() {
+  if (S.qi >= S.qs.length) { endQuiz(); return; }
+  const q = S.qs[S.qi];
+  S.locked = false;
+
+  $s('qNum',   S.qi + 1);
+  $s('qCat',   q.cat || 'MATHS');
+  $s('qText',  q.q);
+  $s('qScore', S.score);
+  $s('qFb',    '');
+
+  // Progress bar
+  const pf = $e('qProgFill');
+  if (pf) pf.style.width = ((S.qi / S.qs.length) * 100) + '%';
+
+  // Choices
+  const grid = $e('qGrid');
+  if (grid) {
+    grid.innerHTML = '';
+    (q.choices || []).forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'qbtn';
+      btn.textContent = c;
+      btn.addEventListener('click', () => answerQuestion(c, q.ans, btn));
+      grid.appendChild(btn);
+    });
+  }
+
+  // Timer
+  clearInterval(S.timer);
+  let t = S.qTime;
+  const arc  = $e('timerArc');
+  const full = 138;
+  $s('timerN', t);
+  if (arc) { arc.style.strokeDashoffset = 0; arc.style.stroke = 'var(--blue)'; }
+
+  S.timer = setInterval(() => {
+    t--;
+    $s('timerN', t);
+    if (arc) {
+      arc.style.strokeDashoffset = full * (1 - t / S.qTime);
+      arc.style.stroke = t <= 3 ? 'var(--red)' : 'var(--blue)';
+    }
+    if (t <= 0) {
+      clearInterval(S.timer);
+      if (!S.locked) { S.locked = true; S.totalT += S.qTime; S.qi++; renderQuestion(); }
+    }
+  }, 1000);
+}
+
+function answerQuestion(val, ans, btn) {
+  if (S.locked) return;
+  S.locked = true;
+  clearInterval(S.timer);
+
+  const timeUsed = S.qTime - parseInt($e('timerN')?.textContent || S.qTime);
+  S.totalT += timeUsed;
+
+  const ok = String(val) === String(ans);
+  if (ok) { S.bonnes++; S.score += 10; btn.classList.add('ok'); }
+  else {
+    btn.classList.add('ko');
+    document.querySelectorAll('.qbtn').forEach(b => {
+      if (String(b.textContent) === String(ans)) b.classList.add('ok');
+    });
+  }
+
+  const fb = $e('qFb');
+  if (fb) { fb.textContent = ok ? '✅ Correct !' : '❌ Réponse : ' + ans; fb.style.color = ok ? 'var(--green)' : 'var(--red)'; }
+  setTimeout(() => {
+    document.querySelectorAll('.qbtn').forEach(b => b.classList.remove('ok', 'ko'));
+    S.qi++;
+    renderQuestion();
+  }, 700);
+}
+
+function endQuiz() {
+  clearInterval(S.timer);
+  const cfg = DIFF_CONFIG[S.diff] || DIFF_CONFIG.easy;
+  const pct = S.qs.length > 0 ? S.bonnes / S.qs.length : 0;
+  const pts = pct >= .9 ? cfg.pts[3] : pct >= .7 ? cfg.pts[2] : pct >= .5 ? cfg.pts[1] : cfg.pts[0];
+
+  S.pts += pts;
+  S.games++;
+  if (S.score > S.best) S.best = S.score;
+  stateSave();
+  updateUI();
+
+  // ── Envoyer le score au serveur Render ──
+  mwPost('/api/score', {
+    telephone:       S.phone,
+    nom:             S.name,
+    jeu:             S.isGeo ? 'geo' : 'quiz',
+    difficulte:      S.diff || '',
+    pts_gagnes:      pts,
+    bonnes:          S.bonnes,
+    total_questions: S.qs.length
+  });
+
+  $s('rEmoji', pct >= .9 ? '🏆' : pct >= .7 ? '⭐' : pct >= .5 ? '😊' : '😬');
+  $s('rTitle', pct >= .9 ? 'Excellent !' : pct >= .7 ? 'Bien joué !' : pct >= .5 ? 'Pas mal !' : 'Continue !');
+  $s('rPts',   '+' + pts + ' pts ⭐');
+  $s('rBonnes', S.bonnes + '/' + S.qs.length);
+  $s('rScore',  S.score);
+  $s('rTemps',  S.qs.length > 0 ? (S.totalT / S.qs.length).toFixed(1) + 's' : '—');
+  $s('rTotal',  S.pts.toLocaleString() + ' pts');
+
+  // Bouton rejouer
+  const btn = $e('replayBtn');
+  if (btn) btn.onclick = () => nav(S.isGeo ? 'home' : 'diff');
+
+  nav('result');
+  if (pts >= cfg.pts[2]) confetti();
+  addNotif('🎮', 'Quiz terminé !', '+' + pts + ' pts · ' + S.bonnes + '/' + S.qs.length + ' bonnes réponses');
+
+  // AdSense
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) {}
+}
+
+// ══════════════════════════════════════
+// 17. GRATTAGE
+// ══════════════════════════════════════
+const SCRATCH_SYMBOLS = ['🍀', '⭐', '💎', '🎯', '🔥', '🏆', '🎉', '💰', '🌟'];
+const SCRATCH_COOLDOWN = 10 * 60 * 1000; // 10 minutes
+
+function checkScratchCooldown() {
+  const wait = S.sLast ? (S.sLast + SCRATCH_COOLDOWN - Date.now()) : 0;
+  if (wait > 0) {
+    const mins = Math.ceil(wait / 60000);
+    toast('⏳ Prochaine carte dans ' + mins + ' min');
+    setTimeout(() => nav('home'), 1500);
+  }
+}
+
+function startScratch() {
+  const wait = S.sLast ? (S.sLast + SCRATCH_COOLDOWN - Date.now()) : 0;
+  if (wait > 0) { toast('⏳ Prochaine carte dans ' + Math.ceil(wait / 60000) + ' min'); return; }
+
+  S.sLast = Date.now();
+  stateSave();
+
+  // Générer 3 symboles (40% pair, 10% triple, 50% rien)
+  S.sVals = Array.from({ length: 3 }, () => SCRATCH_SYMBOLS[rand(0, SCRATCH_SYMBOLS.length - 1)]);
+  const r = Math.random();
+  if (r < 0.10) { S.sVals = [S.sVals[0], S.sVals[0], S.sVals[0]]; }
+  else if (r < 0.50) { S.sVals[rand(0, 2)] = S.sVals[0]; }
+
+  S.sRev    = 0;
+  S.sActive = true;
+
+  const grid = $e('sGrid');
+  if (grid) {
+    grid.innerHTML = '';
+    S.sVals.forEach((v, i) => {
+      const cell = document.createElement('div');
+      cell.className  = 'scell cover';
+      cell.id         = 'sc' + i;
+      cell.dataset.v  = v;
+      cell.addEventListener('click', () => revealCell(i));
+      grid.appendChild(cell);
+    });
+  }
+
+  $s('sResult', '');
+  const btnR = $e('sBtnReveal'), btnN = $e('sBtnNew');
+  if (btnR) { btnR.style.display = 'flex'; btnR.disabled = false; }
+  if (btnN) btnN.style.display = 'none';
+}
+
+function revealAll() { [0, 1, 2].forEach((i, x) => setTimeout(() => revealCell(i), x * 300)); }
+
+function revealCell(i) {
+  const cell = $e('sc' + i);
+  if (!cell || !cell.classList.contains('cover') || !S.sActive) return;
+  cell.classList.remove('cover');
+  cell.textContent = S.sVals[i];
+  S.sRev++;
+  if (S.sRev === 3) scratchResult();
+}
+
+function scratchResult() {
+  S.sActive = false;
+  const v = S.sVals, cnt = {};
+  v.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+  const mx = Math.max(...Object.values(cnt));
+
+  // Highlight
+  if (mx >= 2) {
+    const winner = Object.keys(cnt).find(k => cnt[k] >= 2);
+    [0, 1, 2].forEach(i => { if (v[i] === winner) $e('sc' + i)?.classList.add('win'); });
+  }
+
+  let pts, msg;
+  if (mx === 3) { pts = 300; msg = '🎰 JACKPOT ! +300 pts !'; }
+  else if (mx === 2) { pts = 80; msg = '🎉 Gagné ! +80 pts !'; }
+  else { pts = 10; msg = '😬 Presque… +10 pts'; }
+
+  S.pts += pts; S.games++; stateSave(); updateUI();
+  $s('sResult', msg);
+
+  const btnR = $e('sBtnReveal'), btnN = $e('sBtnNew');
+  if (btnR) btnR.style.display = 'none';
+  if (btnN) btnN.style.display = 'flex';
+
+  if (pts >= 80) confetti();
+  addNotif('🎰', 'Grattage !', '+' + pts + ' pts · ' + msg);
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) {}
+}
+
+// ══════════════════════════════════════
+// 18. TOURNOI 1v1
+// ══════════════════════════════════════
+function initTournoi() {
+  S.tCode = 'T' + (S.phone || '0000').slice(-4) + Math.random().toString(36).slice(2, 5).toUpperCase();
+  $s('tCode', S.tCode);
+  // Afficher lobby
+  const lobby  = $e('tLobby');
+  const game   = $e('tGame');
+  const result = $e('tResult');
+  if (lobby)  { lobby.style.display = 'flex'; lobby.style.flexDirection = 'column'; }
+  if (game)   game.style.display = 'none';
+  if (result) result.style.display = 'none';
+}
+
+function copyTCode() {
+  navigator.clipboard?.writeText(S.tCode).then(() => toast('📋 Code copié !'));
+}
+
+function createDuel() {
+  toast('⏳ Recherche d\'adversaire…');
+  setTimeout(() => {
+    toast('👤 Adversaire trouvé !');
+    setTimeout(launchTournoi, 1000);
+  }, 2500);
+}
+
+function joinDuel() {
+  const code = ($e('tJoinInput')?.value || '').trim();
+  if (!code) { toast('Saisis un code de duel.'); return; }
+  toast('✅ Duel rejoint ! Que le meilleur gagne !');
+  setTimeout(launchTournoi, 800);
+}
+
+function launchTournoi() {
+  S.tMy  = 0; S.tQi = 0;
+  S.tAdv = rand(3, 8); // Score adversaire simulé
+
+  // Mix géo + maths
+  const geoQ  = GEO_QUESTIONS.sort(() => Math.random() - .5).slice(0, 5).map(q => ({
+    q: q.q, ans: q.a, choices: [...q.c].sort(() => Math.random() - .5), cat: q.cat,
+  }));
+  const mathQ = Array.from({ length: 5 }, () => makeMathQuestion('medium'));
+  S.tQs = [...geoQ, ...mathQ].sort(() => Math.random() - .5);
+
+  const lobby  = $e('tLobby'), game = $e('tGame'), result = $e('tResult');
+  if (lobby)  lobby.style.display = 'none';
+  if (game)   { game.style.display = 'flex'; game.style.flexDirection = 'column'; }
+  if (result) result.style.display = 'none';
+  renderTournoiQ();
+}
+
+function renderTournoiQ() {
+  if (S.tQi >= 10) { endTournoi(); return; }
+  const q = S.tQs[S.tQi];
+  $s('tQNum', S.tQi + 1);
+  $s('tMy',   S.tMy);
+  $s('tCat',  q.cat || 'QUIZ');
+  $s('tTxt',  q.q);
+
+  const pf = $e('tProgFill');
+  if (pf) pf.style.width = ((S.tQi / 10) * 100) + '%';
+
+  const grid = $e('tGrid');
+  if (grid) {
+    grid.innerHTML = '';
+    (q.choices || []).forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'qbtn';
+      btn.textContent = c;
+      btn.addEventListener('click', () => answerTournoi(c, q.ans, btn));
+      grid.appendChild(btn);
+    });
+  }
+
+  clearInterval(S.tTimer);
+  let t = 8;
+  $s('tTimer', t);
+  S.tTimer = setInterval(() => {
+    t--; $s('tTimer', t);
+    if (t <= 0) { clearInterval(S.tTimer); S.tQi++; renderTournoiQ(); }
+  }, 1000);
+}
+
+function answerTournoi(val, ans, btn) {
+  clearInterval(S.tTimer);
+  const ok = String(val) === String(ans);
+  if (ok) { S.tMy++; btn.classList.add('ok'); }
+  else btn.classList.add('ko');
+  S.tQi++;
+  setTimeout(renderTournoiQ, 600);
+}
+
+function endTournoi() {
+  clearInterval(S.tTimer);
+  const won = S.tMy > S.tAdv, tie = S.tMy === S.tAdv;
+  const pts = won ? 300 : tie ? 100 : 50;
+  S.pts += pts; S.games++; stateSave(); updateUI();
+
+  $s('tREmoji', won ? '🏆' : tie ? '🤝' : '😢');
+  $s('tRTitle', won ? 'Victoire !' : tie ? 'Égalité !' : 'Défaite…');
+  $s('tRPts',   '+' + pts + ' pts');
+  $s('tRMyS',   S.tMy + '/10');
+  $s('tRAdvS',  S.tAdv + '/10');
+
+  const game = $e('tGame'), result = $e('tResult');
+  if (game)   game.style.display = 'none';
+  if (result) { result.style.display = 'flex'; result.style.flexDirection = 'column'; }
+
+  if (won) confetti();
+  addNotif('⚔️', 'Tournoi ' + (won ? 'remporté !' : 'terminé'), '+' + pts + ' pts · Toi: ' + S.tMy + '/10 · Adv: ' + S.tAdv + '/10');
+}
+
+function resetTournoi() { initTournoi(); }
+
+// ══════════════════════════════════════
+// 19. PARAMÈTRES
+// ══════════════════════════════════════
+function loadSettings() {
+  try { Object.assign(SETTINGS, JSON.parse(localStorage.getItem('mwset') || '{}')); } catch(e) {}
+  ['son', 'vib', 'conf'].forEach(k => {
+    const id = 'tog' + k[0].toUpperCase() + k.slice(1);
+    const el = $e(id);
+    if (el) { el.classList.toggle('on', !!SETTINGS[k]); el.classList.toggle('off', !SETTINGS[k]); }
+  });
+}
+
+function toggleSetting(key, el) {
+  SETTINGS[key] = !SETTINGS[key];
+  el.classList.toggle('on',  SETTINGS[key]);
+  el.classList.toggle('off', !SETTINGS[key]);
+  localStorage.setItem('mwset', JSON.stringify(SETTINGS));
+  toast(SETTINGS[key] ? '✅ Activé' : '🔇 Désactivé');
+}
+
+// ══════════════════════════════════════
+// 20. PHOTO PROFIL
+// ══════════════════════════════════════
+function uploadPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { toast('📷 Max 2 Mo'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    localStorage.setItem('mwph_' + S.phone, ev.target.result);
+    applyPhoto(ev.target.result);
+    toast('📷 Photo mise à jour !');
+  };
+  reader.readAsDataURL(file);
+}
+
+function applyPhoto(src) {
+  const av = $e('profAv');
+  if (!av) return;
+  let img = av.querySelector('img');
+  if (!img) {
+    img = document.createElement('img');
+    av.appendChild(img);
+  }
+  img.src = src;
+}
+
+function loadPhoto() {
+  const src = localStorage.getItem('mwph_' + S.phone);
+  if (src) applyPhoto(src);
+}
+
+// ══════════════════════════════════════
+// 21. PARTAGE
+// ══════════════════════════════════════
+function shareApp() {
+  const msg = '🎮 MathWin CI — Jeux GRATUITS + Points = Argent Wave !\n⭐ 1 000 pts = 500 F CFA\nMon code : ' + S.code + '\nJoins-moi !';
+  if (navigator.share) navigator.share({ title: 'MathWin CI', text: msg }).catch(() => {});
+  else navigator.clipboard?.writeText(msg).then(() => toast('📋 Lien copié !'));
+}
+
+// ══════════════════════════════════════
+// 22. DÉCONNEXION
+// ══════════════════════════════════════
+function logout() {
+  if (!confirm('Se déconnecter ?')) return;
+  localStorage.removeItem(SAVE_KEY);
+  location.reload();
+}
+
+// ══════════════════════════════════════
+// 23. INIT — DÉMARRAGE
+// ══════════════════════════════════════
+(function init() {
+  stateLoad();
+
+  if (S.name && S.phone) {
+    const ob = $e('onboard');
+    if (ob) ob.style.display = 'none';
+    loadPhoto();
+    loadSettings();
+    // Vérifier notifs non lues
+    const notes = getNotes();
+    const dot   = $e('bellDot');
+    if (dot && notes.some(n => !n.read)) dot.style.display = 'block';
+  }
+
+  setupOverlays();
+  updateUI();
+  initBonus();
+
+  // Auto-sauvegarde toutes les 30s
+  setInterval(stateSave, 30000);
+})();
+
+// Alias pour compatibilité HTML
+function goScratch() {
+  startScratch();
+  nav('scratch');
+}
+
+</script>
+
+</body>
+</html>
